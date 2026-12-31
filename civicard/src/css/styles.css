@@ -927,6 +927,13 @@ html, body {
   cursor: pointer;
 }
 
+.auth-switch {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: var(--space-3);
+}
+
 .hidden {
   display: none !important;
 }

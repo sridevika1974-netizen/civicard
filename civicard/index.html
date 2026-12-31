@@ -77,6 +77,62 @@
           </div>
 
           <button type="submit" class="btn-primary">Sign In</button>
+          <p class="auth-switch">
+            Don't have an account?
+            <button type="button" class="link-btn" id="open-register-btn">Create Account</button>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Registration Screen -->
+    <div id="register-overlay" class="login-overlay hidden" role="dialog" aria-modal="true" aria-label="Create a CiviCard account">
+      <div class="login-card" style="max-height:92%;overflow-y:auto;">
+        <div class="login-brand" style="margin-bottom:14px;">
+          <img src="./src/assets/icon.svg" alt="CiviCard Logo" class="login-logo" style="width:46px;height:46px;margin-bottom:8px;" />
+          <h2 class="login-title">Create Account</h2>
+          <p class="login-subtitle">Register for your digital CiviCard</p>
+        </div>
+
+        <form id="register-form" novalidate>
+          <div class="field">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" placeholder="Enter your full name" autocomplete="name" required />
+            <span class="field-error hidden" id="reg-name-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="reg-email">Email Address</label>
+            <input id="reg-email" type="email" placeholder="name@example.com" autocomplete="email" required />
+            <span class="field-error hidden" id="reg-email-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="reg-mobile">Mobile Number</label>
+            <input id="reg-mobile" type="tel" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" required />
+            <span class="field-error hidden" id="reg-mobile-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <div class="password-wrap">
+              <input id="reg-password" type="password" placeholder="At least 6 characters" autocomplete="new-password" required />
+              <button type="button" class="toggle-password-btn" id="reg-toggle-password" aria-label="Show password">Show</button>
+            </div>
+            <span class="field-error hidden" id="reg-password-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="reg-confirm">Confirm Password</label>
+            <input id="reg-confirm" type="password" placeholder="Re-enter your password" autocomplete="new-password" required />
+            <span class="field-error hidden" id="reg-confirm-error"></span>
+          </div>
+
+          <button type="submit" class="btn-primary">Create Account</button>
+          <p class="auth-switch">
+            Already have an account?
+            <button type="button" class="link-btn" id="back-to-login-btn">Sign In</button>
+          </p>
         </form>
       </div>
     </div>

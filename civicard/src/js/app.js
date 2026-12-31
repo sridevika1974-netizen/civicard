@@ -482,6 +482,116 @@
     });
   }
 
+  /* Registration Flow */
+  const registerEl = document.getElementById('register-overlay');
+  const registerForm = document.getElementById('register-form');
+  const openRegisterBtn = document.getElementById('open-register-btn');
+  const backToLoginBtn = document.getElementById('back-to-login-btn');
+  const regName = document.getElementById('reg-name');
+  const regEmail = document.getElementById('reg-email');
+  const regMobile = document.getElementById('reg-mobile');
+  const regPassword = document.getElementById('reg-password');
+  const regConfirm = document.getElementById('reg-confirm');
+  const regTogglePwd = document.getElementById('reg-toggle-password');
+  const mobileRegex = /^\d{10}$/;
+
+  function applyRegisteredUser(user) {
+    if (!user) return;
+    citizen.name = user.name;
+    citizen.email = user.email;
+    citizen.phone = user.phone;
+    citizen.initials = user.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join('');
+  }
+
+  try {
+    const savedUser = JSON.parse(localStorage.getItem('civicard_user') || 'null');
+    if (savedUser && savedUser.name) applyRegisteredUser(savedUser);
+  } catch (_) {}
+
+  if (openRegisterBtn && registerEl) {
+    openRegisterBtn.addEventListener('click', () => {
+      closeLogin();
+      registerEl.classList.remove('hidden');
+    });
+  }
+
+  if (backToLoginBtn && registerEl) {
+    backToLoginBtn.addEventListener('click', () => {
+      registerEl.classList.add('hidden');
+      openLogin();
+    });
+  }
+
+  if (regTogglePwd && regPassword) {
+    regTogglePwd.addEventListener('click', () => {
+      const showing = regPassword.type === 'text';
+      regPassword.type = showing ? 'password' : 'text';
+      regTogglePwd.textContent = showing ? 'Show' : 'Hide';
+    });
+  }
+
+  if (registerForm) {
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = regName.value.trim();
+      const email = regEmail.value.trim();
+      const mobile = regMobile.value.trim();
+      const password = regPassword.value;
+      const confirm = regConfirm.value;
+      let valid = true;
+
+      if (name.length < 2) {
+        setFieldError(regName, document.getElementById('reg-name-error'), 'Please enter your full name.');
+        valid = false;
+      } else {
+        setFieldError(regName, document.getElementById('reg-name-error'), '');
+      }
+
+      if (!emailRegex.test(email)) {
+        setFieldError(regEmail, document.getElementById('reg-email-error'), 'Please enter a valid email address.');
+        valid = false;
+      } else {
+        setFieldError(regEmail, document.getElementById('reg-email-error'), '');
+      }
+
+      if (!mobileRegex.test(mobile)) {
+        setFieldError(regMobile, document.getElementById('reg-mobile-error'), 'Enter a valid 10-digit mobile number.');
+        valid = false;
+      } else {
+        setFieldError(regMobile, document.getElementById('reg-mobile-error'), '');
+      }
+
+      if (password.length < 6) {
+        setFieldError(regPassword, document.getElementById('reg-password-error'), 'Password must be at least 6 characters.');
+        valid = false;
+      } else {
+        setFieldError(regPassword, document.getElementById('reg-password-error'), '');
+      }
+
+      if (confirm !== password || !confirm) {
+        setFieldError(regConfirm, document.getElementById('reg-confirm-error'), 'Passwords do not match.');
+        valid = false;
+      } else {
+        setFieldError(regConfirm, document.getElementById('reg-confirm-error'), '');
+      }
+
+      if (!valid) return;
+
+      const user = { name, email, phone: `+91 ${mobile}` };
+      localStorage.setItem('civicard_user', JSON.stringify(user));
+      localStorage.setItem('civicard_auth_email', email);
+      applyRegisteredUser(user);
+      registerEl.classList.add('hidden');
+      switchTab('card');
+      showToast(`Welcome to CiviCard, ${name}!`);
+    });
+  }
+
   if (onboardingNext && onboardingSkip) {
     onboardingNext.addEventListener('click', () => {
       if (onboardingIndex < onboardingSlides.length - 1) {

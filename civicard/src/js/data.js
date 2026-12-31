@@ -120,7 +120,42 @@ window.CIVICARD_DATA = {
         ]
       }
     },
-    { id: 'passport', icon: '🛂', title: 'Passport', category: 'ID & Certs', desc: 'Fresh application, renewal & appointment status', popular: true, fee: '₹1,500', time: '15–30 Days', docs: 'Aadhaar, PAN & Birth Proof' },
+    {
+      id: 'passport',
+      icon: '🛂',
+      title: 'Passport',
+      category: 'ID & Certs',
+      desc: 'Fresh application, renewal & appointment status',
+      popular: true,
+      fee: '₹1,500',
+      time: '15–30 Days',
+      docs: 'Aadhaar, PAN & Birth Proof',
+      details: {
+        purpose: 'An Indian Passport issued by the Ministry of External Affairs (Passport Seva) is the official international travel document and the strongest proof of Indian citizenship, identity, and address.',
+        eligibility: [
+          'Any citizen of India by birth, descent, registration, or naturalisation.',
+          'Minors (under 18) can apply with consent/documents from parents or legal guardians.',
+          'For renewal/re-issue: valid passport nearing expiry (within 1 year), expired, damaged, or pages exhausted.'
+        ],
+        documents: [
+          'Proof of Address: Aadhaar Card, Voter ID, Utility Bill, Bank Passbook, or Rent Agreement.',
+          'Proof of Date of Birth: Birth Certificate, SSLC/10th Certificate, PAN Card, or Aadhaar.',
+          'For Non-ECR status: Matriculation / 10th pass certificate or higher qualification proof.',
+          'For Renewal: Original old passport with self-attested copies of first two and last two pages.'
+        ],
+        steps: [
+          'Register on the Passport Seva Online Portal (passportindia.gov.in).',
+          'Select "Apply for Fresh Passport / Re-issue of Passport" and fill the online form.',
+          'Pay the fee online (₹1,500 for 36-page normal; ₹3,500 for Tatkaal) and schedule a PSK/POPSK appointment.',
+          'Visit the Passport Seva Kendra with original documents for verification and biometrics.',
+          'Complete police verification (if required) and track dispatch via Speed Post.'
+        ],
+        links: [
+          { label: 'Passport Seva Official Portal', url: 'https://www.passportindia.gov.in/' },
+          { label: 'Document Advisor & Fee Calculator', url: 'https://portal2.passportindia.gov.in/AppOnlineProject/docAdvisor/attachmentAdvFresh' }
+        ]
+      }
+    },
     { id: 'schemes', icon: '🏛️', title: 'Gov. Schemes', category: 'Schemes', desc: 'PM-KISAN, housing, scholarships & subsidies', popular: true, fee: 'Free', time: 'Varies', docs: 'Aadhaar, Bank Passbook & Income Cert' },
     { id: 'transit', icon: '🚌', title: 'Transit Pass', category: 'Transit', desc: 'Tap-to-ride metro & city bus pass', popular: false, fee: '₹500/mo', time: 'Instant', docs: 'CiviCard Digital ID' },
     { id: 'library', icon: '📚', title: 'Public Library', category: 'ID & Certs', desc: 'Borrow books & digital archives', popular: false, fee: 'Free', time: 'Instant', docs: 'CiviCard Digital ID' },

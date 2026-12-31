@@ -245,9 +245,13 @@
       </div>
 
       <button class="btn-secondary" id="btn-download-summary">Download Digital Card Summary</button>
+      <button class="btn-secondary" id="btn-replay-onboarding">View App Tour (Onboarding)</button>
     `;
     document.getElementById('btn-download-summary').addEventListener('click', () => {
       showToast('Digital card summary saved offline');
+    });
+    document.getElementById('btn-replay-onboarding').addEventListener('click', () => {
+      openOnboarding(0);
     });
   }
 
@@ -290,13 +294,103 @@
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
+  const onboardingSlides = [
+    {
+      icon: '🏛️',
+      title: 'Government Services',
+      desc: 'Access verified transit passes, health clinics, certificates, libraries, and civic bills in one clean mobile app.',
+      visual: `
+        <div class="onboarding-mini-grid">
+          <div class="onboarding-mini-pill">🚌 Transit</div>
+          <div class="onboarding-mini-pill">🏥 Health</div>
+          <div class="onboarding-mini-pill">📄 Certs</div>
+          <div class="onboarding-mini-pill">📚 Library</div>
+        </div>
+      `
+    },
+    {
+      icon: '⚖️',
+      title: 'Service Comparison',
+      desc: 'Compare processing times, fees, and required documents side by side so you always pick the fastest option.',
+      visual: `
+        <div class="onboarding-compare-row"><span><strong>Standard</strong> · 7 Days</span><span class="pill success">Free</span></div>
+        <div class="onboarding-compare-row"><span><strong>Express</strong> · 24 Hours</span><span class="pill info">Fast</span></div>
+      `
+    },
+    {
+      icon: '🔖',
+      title: 'Saved Services',
+      desc: 'Bookmark your frequently used civic services and requests for instant one-tap access anytime, even offline.',
+      visual: `
+        <div class="onboarding-compare-row"><span>🚌 City Transit Pass</span><span class="pill success">Saved</span></div>
+        <div class="onboarding-compare-row"><span>🧾 Water Bill Receipt</span><span class="pill info">Pinned</span></div>
+      `
+    }
+  ];
+
+  const onboardingEl = document.getElementById('onboarding-overlay');
+  const onboardingStage = document.getElementById('onboarding-stage');
+  const onboardingDots = document.getElementById('onboarding-dots');
+  const onboardingNext = document.getElementById('onboarding-next');
+  const onboardingSkip = document.getElementById('onboarding-skip');
+  let onboardingIndex = 0;
+
+  function renderOnboardingSlide(idx) {
+    onboardingIndex = idx;
+    const slide = onboardingSlides[idx];
+    onboardingStage.innerHTML = `
+      <div class="onboarding-visual">
+        <div class="onboarding-icon-badge">${slide.icon}</div>
+        ${slide.visual}
+      </div>
+      <h2 class="onboarding-title">${slide.title}</h2>
+      <p class="onboarding-desc">${slide.desc}</p>
+    `;
+    onboardingDots.innerHTML = onboardingSlides
+      .map(
+        (_, i) =>
+          `<button type="button" class="onboarding-dot ${i === idx ? 'active' : ''}" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`
+      )
+      .join('');
+    onboardingDots.querySelectorAll('.onboarding-dot').forEach((dot) => {
+      dot.addEventListener('click', () => renderOnboardingSlide(Number(dot.dataset.slide)));
+    });
+    onboardingNext.textContent = idx === onboardingSlides.length - 1 ? 'Get Started' : 'Next';
+  }
+
+  function closeOnboarding() {
+    localStorage.setItem('civicard_onboarded', 'true');
+    onboardingEl.classList.add('hidden');
+  }
+
+  function openOnboarding(start = 0) {
+    renderOnboardingSlide(start);
+    onboardingEl.classList.remove('hidden');
+  }
+
+  if (onboardingNext && onboardingSkip) {
+    onboardingNext.addEventListener('click', () => {
+      if (onboardingIndex < onboardingSlides.length - 1) {
+        renderOnboardingSlide(onboardingIndex + 1);
+      } else {
+        closeOnboarding();
+      }
+    });
+    onboardingSkip.addEventListener('click', closeOnboarding);
+  }
+
   switchTab('card');
 
   const splashEl = document.getElementById('splash-screen');
   if (splashEl) {
     setTimeout(() => {
       splashEl.classList.add('fade-out');
-      setTimeout(() => splashEl.remove(), 500);
+      setTimeout(() => {
+        splashEl.remove();
+        if (!localStorage.getItem('civicard_onboarded')) {
+          openOnboarding(0);
+        }
+      }, 450);
     }, 1700);
   }
 })();

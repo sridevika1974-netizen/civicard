@@ -28,6 +28,21 @@
       <p class="splash-footer">Secure · Verified · Municipal Services</p>
     </div>
 
+    <!-- Onboarding Screens -->
+    <div id="onboarding-overlay" class="onboarding-overlay hidden" role="dialog" aria-modal="true" aria-label="Welcome to CiviCard">
+      <div class="onboarding-header">
+        <span class="card-chip">CiviCard</span>
+        <button class="link-btn" id="onboarding-skip" type="button">Skip</button>
+      </div>
+      <div class="onboarding-stage" id="onboarding-stage">
+        <!-- Rendered dynamically by src/js/app.js -->
+      </div>
+      <div class="onboarding-footer">
+        <div class="onboarding-dots" id="onboarding-dots" aria-label="Onboarding progress"></div>
+        <button class="btn-primary" id="onboarding-next" type="button">Next</button>
+      </div>
+    </div>
+
     <!-- Top App Bar -->
     <header class="top-bar">
       <div class="brand">

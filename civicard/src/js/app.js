@@ -304,31 +304,120 @@
     mainEl.querySelector('[data-action="go-services"]').addEventListener('click', () => switchTab('services'));
   }
 
+  function getFilteredServices() {
+    const q = state.searchQuery.trim().toLowerCase();
+    return services.filter((s) => {
+      const matchCat = state.category === 'All' || s.category === state.category;
+      const matchQ =
+        !q ||
+        s.title.toLowerCase().includes(q) ||
+        s.desc.toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q) ||
+        (s.docs && s.docs.toLowerCase().includes(q));
+      return matchCat && matchQ;
+    });
+  }
+
   function renderServicesTab() {
     subtitleEl.textContent = 'Citizen Services';
+    const filtered = getFilteredServices();
     mainEl.innerHTML = `
-      <div class="section-header">
-        <h2 class="section-title">Municipal Services</h2>
-        <span class="pill info">${services.length} Active</span>
+      <div class="search-bar">
+        <span aria-hidden="true">🔍</span>
+        <input id="services-search" type="search" value="${state.searchQuery}" placeholder="Search Aadhaar, PAN, Voter ID, schemes..." aria-label="Search all government services" />
+        ${state.searchQuery ? `<button type="button" class="link-btn" id="btn-clear-search">Clear</button>` : ''}
       </div>
-      <div class="services-grid">
-        ${services
+
+      <div class="chip-row" id="services-category-chips">
+        ${categories
           .map(
-            (s) => `
+            (cat) =>
+              `<button type="button" class="category-chip ${state.category === cat ? 'active' : ''}" data-cat="${cat}">${cat}</button>`
+          )
+          .join('')}
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">All Services</h2>
+        <span class="pill info" id="services-count">${filtered.length} ${filtered.length === 1 ? 'Result' : 'Results'}</span>
+      </div>
+
+      <div class="services-grid" id="all-services-grid">
+        ${
+          filtered.length
+            ? filtered
+                .map(
+                  (s) => `
           <button class="service-card" data-service-id="${s.id}">
             <div class="service-icon">${s.icon}</div>
             <h3>${s.title}</h3>
             <p>${s.desc}</p>
           </button>
         `
-          )
-          .join('')}
+                )
+                .join('')
+            : `<div class="panel" style="grid-column:1 / -1;flex-direction:column;align-items:flex-start;gap:8px;">
+                <div class="panel-info"><h3>No services found</h3><p>No government services match your search or selected category.</p></div>
+                <button type="button" class="link-btn" id="btn-reset-filters">Reset search &amp; filters</button>
+              </div>`
+        }
       </div>
     `;
-    mainEl.querySelectorAll('.service-card').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const svc = services.find((s) => s.id === btn.dataset.serviceId);
-        openServiceDetail(svc);
+
+    const bindAllCards = () => {
+      mainEl.querySelectorAll('#all-services-grid .service-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const svc = services.find((s) => s.id === btn.dataset.serviceId);
+          openServiceDetail(svc);
+        });
+      });
+      const resetBtn = document.getElementById('btn-reset-filters');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          state.category = 'All';
+          renderServicesTab();
+        });
+      }
+    };
+    bindAllCards();
+
+    const searchInput = document.getElementById('services-search');
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      const list = getFilteredServices();
+      document.getElementById('services-count').textContent = `${list.length} ${list.length === 1 ? 'Result' : 'Results'}`;
+      document.getElementById('all-services-grid').innerHTML = list.length
+        ? list
+            .map(
+              (s) => `
+          <button class="service-card" data-service-id="${s.id}">
+            <div class="service-icon">${s.icon}</div>
+            <h3>${s.title}</h3>
+            <p>${s.desc}</p>
+          </button>
+        `
+            )
+            .join('')
+        : `<div class="panel" style="grid-column:1 / -1;flex-direction:column;align-items:flex-start;gap:8px;">
+            <div class="panel-info"><h3>No services found</h3><p>No government services match your search or selected category.</p></div>
+            <button type="button" class="link-btn" id="btn-reset-filters">Reset search &amp; filters</button>
+          </div>`;
+      bindAllCards();
+    });
+
+    const clearBtn = document.getElementById('btn-clear-search');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        renderServicesTab();
+      });
+    }
+
+    mainEl.querySelectorAll('#services-category-chips .category-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        state.category = chip.dataset.cat;
+        renderServicesTab();
       });
     });
   }

@@ -11,13 +11,14 @@ window.CIVICARD_DATA = {
     email: 'aarav.sharma@civic.local',
     phone: '+91 98765 43210'
   },
+  categories: ['All', 'ID & Certs', 'Transit', 'Health', 'Bills'],
   services: [
-    { id: 'transit', icon: '🚌', title: 'Transit Pass', desc: 'Tap-to-ride metro & city bus pass' },
-    { id: 'library', icon: '📚', title: 'Public Library', desc: 'Borrow books & digital archives' },
-    { id: 'health', icon: '🏥', title: 'Health Clinics', desc: 'Appointments & vaccination record' },
-    { id: 'tax', icon: '🧾', title: 'Civic Bills', desc: 'Water, waste & property receipts' },
-    { id: 'certs', icon: '📄', title: 'Certificates', desc: 'Birth, address & income records' },
-    { id: 'emergency', icon: '🚨', title: 'Emergency Help', desc: '24/7 municipal helpline & alerts' }
+    { id: 'transit', icon: '🚌', title: 'Transit Pass', category: 'Transit', desc: 'Tap-to-ride metro & city bus pass', popular: true },
+    { id: 'library', icon: '📚', title: 'Public Library', category: 'ID & Certs', desc: 'Borrow books & digital archives', popular: true },
+    { id: 'health', icon: '🏥', title: 'Health Clinics', category: 'Health', desc: 'Appointments & vaccination record', popular: true },
+    { id: 'tax', icon: '🧾', title: 'Civic Bills', category: 'Bills', desc: 'Water, waste & property receipts', popular: true },
+    { id: 'certs', icon: '📄', title: 'Certificates', category: 'ID & Certs', desc: 'Birth, address & income records', popular: false },
+    { id: 'emergency', icon: '🚨', title: 'Emergency Help', category: 'Health', desc: '24/7 municipal helpline & alerts', popular: false }
   ],
   notices: [
     {

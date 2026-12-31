@@ -1,11 +1,13 @@
 (() => {
-  const { citizen, services, notices, initialRequests } = window.CIVICARD_DATA;
+  const { citizen, categories, services, notices, initialRequests } = window.CIVICARD_DATA;
   const { renderIdCard } = window.CIVICARD_COMPONENTS;
   const auth = window.CIVICARD_AUTH;
 
   const state = {
     tab: 'card',
     flipped: false,
+    category: 'All',
+    searchQuery: '',
     requests: [...initialRequests]
   };
 
@@ -44,11 +46,49 @@
     };
   }
 
+  function renderPopularServicesHtml() {
+    const q = state.searchQuery.trim().toLowerCase();
+    const filtered = services.filter((s) => {
+      const matchCat = state.category === 'All' || s.category === state.category;
+      const matchQ = !q || s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+    if (!filtered.length) {
+      return `<div class="panel" style="grid-column:1 / -1;"><div class="panel-info"><h3>No matching services</h3><p>Try another keyword or category.</p></div></div>`;
+    }
+    return filtered
+      .slice(0, 4)
+      .map(
+        (s) => `
+        <button class="service-card" data-service="${s.title}">
+          <div class="service-icon">${s.icon}</div>
+          <h3>${s.title}</h3>
+          <p>${s.desc}</p>
+        </button>
+      `
+      )
+      .join('');
+  }
+
   function renderCardTab() {
-    subtitleEl.textContent = 'Digital Citizen ID';
+    subtitleEl.textContent = 'Home Dashboard';
+    const firstName = (citizen.name || 'Citizen').split(/\s+/)[0];
     mainEl.innerHTML = `
+      <div class="welcome-banner">
+        <span class="welcome-greeting">Welcome back,</span>
+        <h2 class="welcome-title">Hello, ${firstName} 👋</h2>
+      </div>
+
+      <div class="search-bar">
+        <span aria-hidden="true">🔍</span>
+        <input id="home-search" type="search" value="${state.searchQuery}" placeholder="Search civic services, bills, transit..." aria-label="Search services" />
+      </div>
+
       ${renderIdCard(citizen, state.flipped)}
 
+      <div class="section-header">
+        <h2 class="section-title">Quick Access</h2>
+      </div>
       <div class="quick-grid">
         <button class="quick-btn" data-action="flip">
           <span>🔄</span>
@@ -65,10 +105,28 @@
       </div>
 
       <div class="section-header">
-        <h2 class="section-title">Local Notices</h2>
-        <button class="link-btn" data-action="go-services">All services →</button>
+        <h2 class="section-title">Service Categories</h2>
+      </div>
+      <div class="chip-row" id="category-chips">
+        ${categories
+          .map(
+            (cat) =>
+              `<button type="button" class="category-chip ${state.category === cat ? 'active' : ''}" data-cat="${cat}">${cat}</button>`
+          )
+          .join('')}
       </div>
 
+      <div class="section-header">
+        <h2 class="section-title">Popular Services</h2>
+        <button class="link-btn" data-action="go-services">All services →</button>
+      </div>
+      <div class="popular-grid" id="popular-services-grid">
+        ${renderPopularServicesHtml()}
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">Local Notices</h2>
+      </div>
       <div class="list">
         ${notices
           .map(
@@ -86,6 +144,31 @@
           .join('')}
       </div>
     `;
+
+    const bindServiceCards = () => {
+      mainEl.querySelectorAll('#popular-services-grid .service-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          showToast(`${btn.dataset.service} ready for ${citizen.name}`);
+        });
+      });
+    };
+    bindServiceCards();
+
+    const searchInput = document.getElementById('home-search');
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      document.getElementById('popular-services-grid').innerHTML = renderPopularServicesHtml();
+      bindServiceCards();
+    });
+
+    mainEl.querySelectorAll('.category-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        state.category = chip.dataset.cat;
+        mainEl.querySelectorAll('.category-chip').forEach((c) => c.classList.toggle('active', c === chip));
+        document.getElementById('popular-services-grid').innerHTML = renderPopularServicesHtml();
+        bindServiceCards();
+      });
+    });
 
     const cardEl = document.getElementById('citizen-id-card');
     const toggleFlip = () => {

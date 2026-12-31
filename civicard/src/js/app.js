@@ -246,12 +246,18 @@
 
       <button class="btn-secondary" id="btn-download-summary">Download Digital Card Summary</button>
       <button class="btn-secondary" id="btn-replay-onboarding">View App Tour (Onboarding)</button>
+      <button class="btn-secondary" id="btn-sign-out" style="color:#dc2626;">Sign Out</button>
     `;
     document.getElementById('btn-download-summary').addEventListener('click', () => {
       showToast('Digital card summary saved offline');
     });
     document.getElementById('btn-replay-onboarding').addEventListener('click', () => {
       openOnboarding(0);
+    });
+    document.getElementById('btn-sign-out').addEventListener('click', () => {
+      localStorage.removeItem('civicard_auth_email');
+      openLogin();
+      showToast('Signed out successfully');
     });
   }
 
@@ -361,11 +367,119 @@
   function closeOnboarding() {
     localStorage.setItem('civicard_onboarded', 'true');
     onboardingEl.classList.add('hidden');
+    if (!localStorage.getItem('civicard_auth_email')) {
+      openLogin();
+    }
   }
 
   function openOnboarding(start = 0) {
     renderOnboardingSlide(start);
     onboardingEl.classList.remove('hidden');
+  }
+
+  /* Login Flow */
+  const loginEl = document.getElementById('login-overlay');
+  const loginForm = document.getElementById('login-form');
+  const loginEmail = document.getElementById('login-email');
+  const loginPassword = document.getElementById('login-password');
+  const loginEmailErr = document.getElementById('login-email-error');
+  const loginPasswordErr = document.getElementById('login-password-error');
+  const togglePwdBtn = document.getElementById('toggle-password-btn');
+  const forgotPwdBtn = document.getElementById('forgot-password-btn');
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function openLogin() {
+    if (loginEl) loginEl.classList.remove('hidden');
+  }
+
+  function closeLogin() {
+    if (loginEl) loginEl.classList.add('hidden');
+  }
+
+  function setFieldError(input, errEl, msg) {
+    if (msg) {
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+      input.classList.add('input-invalid');
+    } else {
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+      input.classList.remove('input-invalid');
+    }
+  }
+
+  if (togglePwdBtn && loginPassword) {
+    togglePwdBtn.addEventListener('click', () => {
+      const showing = loginPassword.type === 'text';
+      loginPassword.type = showing ? 'password' : 'text';
+      togglePwdBtn.textContent = showing ? 'Show' : 'Hide';
+      togglePwdBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+  }
+
+  if (forgotPwdBtn) {
+    forgotPwdBtn.addEventListener('click', () => {
+      openModal(
+        'Reset Password',
+        `
+          <form id="forgot-form" novalidate>
+            <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;">
+              Enter your registered email address and we will send you a password reset link.
+            </p>
+            <div class="field">
+              <label for="reset-email">Email Address</label>
+              <input id="reset-email" type="email" value="${loginEmail.value.trim()}" placeholder="name@example.com" required />
+              <span class="field-error hidden" id="reset-email-error"></span>
+            </div>
+            <button type="submit" class="btn-primary">Send Reset Link</button>
+          </form>
+        `
+      );
+      document.getElementById('forgot-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const resetInput = document.getElementById('reset-email');
+        const resetErr = document.getElementById('reset-email-error');
+        const val = resetInput.value.trim();
+        if (!emailRegex.test(val)) {
+          setFieldError(resetInput, resetErr, 'Please enter a valid email address.');
+          return;
+        }
+        setFieldError(resetInput, resetErr, '');
+        closeModal();
+        showToast(`Reset link sent to ${val}`);
+      });
+    });
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = loginEmail.value.trim();
+      const password = loginPassword.value;
+      let valid = true;
+
+      if (!emailRegex.test(email)) {
+        setFieldError(loginEmail, loginEmailErr, 'Please enter a valid email address.');
+        valid = false;
+      } else {
+        setFieldError(loginEmail, loginEmailErr, '');
+      }
+
+      if (password.length < 6) {
+        setFieldError(loginPassword, loginPasswordErr, 'Password must be at least 6 characters.');
+        valid = false;
+      } else {
+        setFieldError(loginPassword, loginPasswordErr, '');
+      }
+
+      if (!valid) return;
+
+      if (document.getElementById('login-remember').checked) {
+        localStorage.setItem('civicard_auth_email', email);
+      }
+      closeLogin();
+      showToast(`Signed in as ${email}`);
+    });
   }
 
   if (onboardingNext && onboardingSkip) {
@@ -389,6 +503,8 @@
         splashEl.remove();
         if (!localStorage.getItem('civicard_onboarded')) {
           openOnboarding(0);
+        } else if (!localStorage.getItem('civicard_auth_email')) {
+          openLogin();
         }
       }, 450);
     }, 1700);

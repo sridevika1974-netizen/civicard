@@ -1051,6 +1051,22 @@ html, body {
   width: 28%;
 }
 
+body.theme-dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-soft: #162032;
+  --border: rgba(148, 163, 184, 0.2);
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  background: linear-gradient(145deg, #0b1220 0%, #0f172a 60%, #1e1b4b 100%);
+}
+
+body.theme-dark .top-bar,
+body.theme-dark .bottom-nav {
+  background: rgba(15, 23, 42, 0.94);
+}
+
 .hidden {
   display: none !important;
 }

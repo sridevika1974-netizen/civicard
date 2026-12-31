@@ -879,6 +879,27 @@
         </button>
       </div>
 
+      <div class="section-header">
+        <h2 class="section-title">Preferences</h2>
+      </div>
+      <div class="panel" style="flex-direction:column;align-items:stretch;gap:12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="pref-theme">Theme</label>
+          <select id="pref-theme">
+            <option value="light" ${!document.body.classList.contains('theme-dark') ? 'selected' : ''}>Light (White, Pastel Blue &amp; Lavender)</option>
+            <option value="dark" ${document.body.classList.contains('theme-dark') ? 'selected' : ''}>Soft Dark</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="pref-lang">Language</label>
+          <select id="pref-lang">
+            <option value="en" ${(localStorage.getItem('civicard_lang') || 'en') === 'en' ? 'selected' : ''}>English</option>
+            <option value="ta" ${localStorage.getItem('civicard_lang') === 'ta' ? 'selected' : ''}>தமிழ் (Tamil)</option>
+            <option value="hi" ${localStorage.getItem('civicard_lang') === 'hi' ? 'selected' : ''}>हिन्दी (Hindi)</option>
+          </select>
+        </div>
+      </div>
+
       <button class="btn-secondary" id="btn-download-summary">Download Digital Card Summary</button>
       <button class="btn-secondary" id="btn-replay-onboarding">View App Tour (Onboarding)</button>
       <button class="btn-secondary" id="btn-sign-out" style="color:#dc2626;">Sign Out</button>
@@ -979,6 +1000,77 @@
     mainEl.querySelectorAll('[data-info-page]').forEach((btn) => {
       btn.addEventListener('click', () => openInfoPage(btn.dataset.infoPage));
     });
+    const prefTheme = document.getElementById('pref-theme');
+    if (prefTheme) {
+      prefTheme.addEventListener('change', (e) => {
+        const dark = e.target.value === 'dark';
+        document.body.classList.toggle('theme-dark', dark);
+        localStorage.setItem('civicard_theme', e.target.value);
+        showToast(`Theme switched to ${dark ? 'Soft Dark' : 'Light'}`);
+      });
+    }
+    const prefLang = document.getElementById('pref-lang');
+    if (prefLang) {
+      prefLang.addEventListener('change', (e) => {
+        localStorage.setItem('civicard_lang', e.target.value);
+        const names = { en: 'English', ta: 'Tamil (தமிழ்)', hi: 'Hindi (हिन्दी)' };
+        showToast(`Language set to ${names[e.target.value] || 'English'}`);
+      });
+    }
+  }
+
+  function renderSavedTab() {
+    subtitleEl.textContent = 'Saved Services';
+    const savedServices = state.savedIds
+      .map((id) => services.find((s) => s.id === id))
+      .filter(Boolean);
+    mainEl.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">Bookmarked Services</h2>
+        <span class="pill info">${savedServices.length} Saved</span>
+      </div>
+      <div class="list">
+        ${
+          savedServices.length
+            ? savedServices
+                .map(
+                  (s) => `
+          <div class="panel">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:1.35rem;">${s.icon}</span>
+              <div class="panel-info">
+                <h3>${s.title}</h3>
+                <p>${s.category} · ${s.fee || 'Free'} · ${s.time || 'Standard'}</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="link-btn" data-open-saved="${s.id}">View</button>
+              <button type="button" class="link-btn" style="color:#dc2626;" data-remove-saved="${s.id}">Remove</button>
+            </div>
+          </div>
+        `
+                )
+                .join('')
+            : `<div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+                <div class="panel-info"><h3>No saved services yet</h3><p>Tap Save / Bookmark on any service to keep it here for quick access.</p></div>
+                <button type="button" class="link-btn" id="btn-browse-services">Browse Services →</button>
+              </div>`
+        }
+      </div>
+      <button type="button" class="btn-secondary" id="btn-view-requests">View My Requests &amp; Reminders</button>
+    `;
+    mainEl.querySelectorAll('[data-open-saved]').forEach((btn) => {
+      btn.addEventListener('click', () => openServiceDetail(services.find((s) => s.id === btn.dataset.openSaved)));
+    });
+    mainEl.querySelectorAll('[data-remove-saved]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toggleSaved(btn.dataset.removeSaved);
+        renderSavedTab();
+      });
+    });
+    const browseBtn = document.getElementById('btn-browse-services');
+    if (browseBtn) browseBtn.addEventListener('click', () => switchTab('services'));
+    document.getElementById('btn-view-requests').addEventListener('click', () => renderRequestsTab());
   }
 
   function openInfoPage(page) {
@@ -1081,8 +1173,14 @@
     });
     if (tab === 'card') renderCardTab();
     if (tab === 'services') renderServicesTab();
+    if (tab === 'compare') openCompareView('aadhaar', 'pan');
+    if (tab === 'saved') renderSavedTab();
     if (tab === 'requests') renderRequestsTab();
     if (tab === 'profile') renderProfileTab();
+  }
+
+  if (localStorage.getItem('civicard_theme') === 'dark') {
+    document.body.classList.add('theme-dark');
   }
 
   navItems.forEach((btn) => {

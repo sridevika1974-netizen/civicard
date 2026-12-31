@@ -638,18 +638,25 @@
     const savedServices = state.savedIds
       .map((id) => services.find((s) => s.id === id))
       .filter(Boolean);
+    const avatarHtml = citizen.photo
+      ? `<img src="${citizen.photo}" alt="${citizen.name}" style="width:56px;height:56px;border-radius:16px;object-fit:cover;flex-shrink:0;" />`
+      : `<div class="avatar">${citizen.initials}</div>`;
     mainEl.innerHTML = `
       <div class="panel">
         <div style="display:flex;align-items:center;gap:12px;">
-          <div class="avatar" style="background:linear-gradient(135deg,#1d4ed8,#0284c7);">${citizen.initials}</div>
+          ${avatarHtml}
           <div class="panel-info">
             <h3>${citizen.name}</h3>
             <p>${citizen.idNumber}</p>
             <p>${citizen.ward}</p>
           </div>
         </div>
-        <span class="pill success">${citizen.status}</span>
+        <button type="button" class="link-btn" id="btn-edit-profile">Edit</button>
       </div>
+      <label class="btn-secondary" style="text-align:center;cursor:pointer;display:block;">
+        📷 Change Profile Photo
+        <input type="file" id="profile-photo-input" accept="image/*" style="display:none;" />
+      </label>
 
       <div class="section-header">
         <h2 class="section-title">Saved Services (View Later)</h2>
@@ -708,6 +715,76 @@
     `;
     document.getElementById('btn-download-summary').addEventListener('click', () => {
       showToast('Digital card summary saved offline');
+    });
+    document.getElementById('profile-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        citizen.photo = reader.result;
+        localStorage.setItem(
+          'civicard_user',
+          JSON.stringify({ name: citizen.name, email: citizen.email, phone: citizen.phone, ward: citizen.ward, bloodGroup: citizen.bloodGroup, photo: citizen.photo })
+        );
+        renderProfileTab();
+        showToast('Profile photo updated');
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('btn-edit-profile').addEventListener('click', () => {
+      openModal(
+        'Edit Profile',
+        `
+          <form id="edit-profile-form" novalidate>
+            <div class="field">
+              <label for="ep-name">Full Name</label>
+              <input id="ep-name" type="text" value="${citizen.name}" required />
+            </div>
+            <div class="field">
+              <label for="ep-email">Email Address</label>
+              <input id="ep-email" type="email" value="${citizen.email}" required />
+            </div>
+            <div class="field">
+              <label for="ep-phone">Mobile Number</label>
+              <input id="ep-phone" type="tel" value="${citizen.phone}" required />
+            </div>
+            <div class="field">
+              <label for="ep-ward">Ward / Zone</label>
+              <input id="ep-ward" type="text" value="${citizen.ward}" />
+            </div>
+            <div class="field">
+              <label for="ep-blood">Blood Group</label>
+              <input id="ep-blood" type="text" value="${citizen.bloodGroup}" maxlength="5" />
+            </div>
+            <button type="submit" class="btn-primary">Save Changes</button>
+          </form>
+        `
+      );
+      document.getElementById('edit-profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('ep-name').value.trim();
+        const email = document.getElementById('ep-email').value.trim();
+        const phone = document.getElementById('ep-phone').value.trim();
+        const ward = document.getElementById('ep-ward').value.trim();
+        const bloodGroup = document.getElementById('ep-blood').value.trim();
+        if (!name || !email) {
+          showToast('Name and email are required');
+          return;
+        }
+        citizen.name = name;
+        citizen.email = email;
+        citizen.phone = phone;
+        citizen.ward = ward || citizen.ward;
+        citizen.bloodGroup = bloodGroup || citizen.bloodGroup;
+        citizen.initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+        localStorage.setItem(
+          'civicard_user',
+          JSON.stringify({ name: citizen.name, email: citizen.email, phone: citizen.phone, ward: citizen.ward, bloodGroup: citizen.bloodGroup, photo: citizen.photo })
+        );
+        closeModal();
+        renderProfileTab();
+        showToast('Profile updated successfully');
+      });
     });
     document.getElementById('btn-replay-onboarding').addEventListener('click', () => {
       openOnboarding(0);
@@ -996,6 +1073,9 @@
     citizen.name = user.name;
     citizen.email = user.email;
     citizen.phone = user.phone;
+    if (user.ward) citizen.ward = user.ward;
+    if (user.bloodGroup) citizen.bloodGroup = user.bloodGroup;
+    if (user.photo) citizen.photo = user.photo;
     citizen.initials = user.name
       .split(/\s+/)
       .filter(Boolean)

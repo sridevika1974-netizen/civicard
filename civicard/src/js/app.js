@@ -4,12 +4,17 @@
   const auth = window.CIVICARD_AUTH;
 
   const SAVED_KEY = 'civicard_saved';
-  function loadSavedIds() {
+  const RECENT_KEY = 'civicard_recent';
+  const REMINDERS_KEY = 'civicard_reminders';
+  function loadJson(key, fallback) {
     try {
-      return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+      return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
     } catch (_) {
-      return [];
+      return fallback;
     }
+  }
+  function loadSavedIds() {
+    return loadJson(SAVED_KEY, []);
   }
   function saveIds(ids) {
     localStorage.setItem(SAVED_KEY, JSON.stringify(ids));
@@ -21,8 +26,22 @@
     category: 'All',
     searchQuery: '',
     savedIds: loadSavedIds(),
+    recentIds: loadJson(RECENT_KEY, []),
+    reminders: loadJson(REMINDERS_KEY, [
+      { id: 'rem-1', title: 'Link Aadhaar with PAN before deadline', date: 'Jan 15, 2027', done: false }
+    ]),
+    unreadNotifications: true,
     requests: [...initialRequests]
   };
+
+  function trackRecent(serviceId) {
+    state.recentIds = [serviceId, ...state.recentIds.filter((id) => id !== serviceId)].slice(0, 5);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(state.recentIds));
+  }
+
+  function saveReminders() {
+    localStorage.setItem(REMINDERS_KEY, JSON.stringify(state.reminders));
+  }
 
   function toggleSaved(serviceId) {
     const idx = state.savedIds.indexOf(serviceId);
@@ -77,6 +96,7 @@
 
   function openServiceDetail(service) {
     if (!service) return;
+    trackRecent(service.id);
     if (service.details) {
       subtitleEl.textContent = service.title;
       const d = service.details;
@@ -605,8 +625,41 @@
     });
   }
 
+  function openNewReminderModal() {
+    openModal(
+      'Add Reminder',
+      `
+        <form id="reminder-form">
+          <div class="field">
+            <label for="rem-title">Reminder Title</label>
+            <input id="rem-title" type="text" placeholder="e.g., Renew Passport appointment" required />
+          </div>
+          <div class="field">
+            <label for="rem-date">Due Date</label>
+            <input id="rem-date" type="date" required />
+          </div>
+          <button type="submit" class="btn-primary">Save Reminder</button>
+        </form>
+      `
+    );
+    document.getElementById('reminder-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('rem-title').value.trim();
+      const date = document.getElementById('rem-date').value || 'Upcoming';
+      if (!title) return;
+      state.reminders.unshift({ id: `rem-${Date.now()}`, title, date, done: false });
+      saveReminders();
+      closeModal();
+      showToast('Reminder added');
+      renderRequestsTab();
+    });
+  }
+
   function renderRequestsTab() {
     subtitleEl.textContent = 'Track Requests';
+    const recentServices = state.recentIds
+      .map((id) => services.find((s) => s.id === id))
+      .filter(Boolean);
     mainEl.innerHTML = `
       <div class="section-header">
         <h2 class="section-title">My Requests</h2>
@@ -615,22 +668,113 @@
       <div class="list">
         ${state.requests
           .map(
-            (r) => `
-          <div class="panel">
-            <div class="panel-info">
-              <h3>${r.title}</h3>
-              <p>${r.id} · ${r.category} · ${r.date}</p>
+            (r, idx) => `
+          <div class="panel" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div class="panel-info">
+                <h3>${r.title}</h3>
+                <p>${r.id} · ${r.category} · ${r.date}</p>
+              </div>
+              <span class="pill ${r.tone}">${r.status}</span>
             </div>
-            <span class="pill ${r.tone}">${r.status}</span>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="link-btn" data-followup-idx="${idx}">Send Follow-Up →</button>
+            </div>
           </div>
         `
           )
           .join('')}
       </div>
       <button class="btn-primary" id="btn-create-req-bottom">Submit New Civic Request</button>
+
+      <div class="section-header">
+        <h2 class="section-title">Reminders</h2>
+        <button class="link-btn" id="btn-add-rem">+ Add</button>
+      </div>
+      <div class="list">
+        ${
+          state.reminders.length
+            ? state.reminders
+                .map(
+                  (rem) => `
+          <div class="panel">
+            <div class="panel-info">
+              <h3 style="${rem.done ? 'text-decoration:line-through;opacity:0.6;' : ''}">${rem.title}</h3>
+              <p>Due: ${rem.date}</p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="link-btn" data-toggle-rem="${rem.id}">${rem.done ? 'Undo' : 'Done'}</button>
+              <button type="button" class="link-btn" style="color:#dc2626;" data-del-rem="${rem.id}">×</button>
+            </div>
+          </div>
+        `
+                )
+                .join('')
+            : `<div class="panel"><div class="panel-info"><h3>No reminders set</h3><p>Add a reminder for renewals or deadlines.</p></div></div>`
+        }
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">Recently Viewed Services</h2>
+      </div>
+      <div class="list">
+        ${
+          recentServices.length
+            ? recentServices
+                .map(
+                  (s) => `
+          <div class="panel">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:1.25rem;">${s.icon}</span>
+              <div class="panel-info"><h3>${s.title}</h3><p>${s.category}</p></div>
+            </div>
+            <button type="button" class="link-btn" data-open-recent="${s.id}">Open</button>
+          </div>
+        `
+                )
+                .join('')
+            : `<div class="panel"><div class="panel-info"><h3>No recent activity</h3><p>Services you view will appear here.</p></div></div>`
+        }
+      </div>
     `;
     document.getElementById('btn-add-req').addEventListener('click', openNewRequestModal);
     document.getElementById('btn-create-req-bottom').addEventListener('click', openNewRequestModal);
+    document.getElementById('btn-add-rem').addEventListener('click', openNewReminderModal);
+
+    mainEl.querySelectorAll('[data-followup-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const req = state.requests[Number(btn.dataset.followupIdx)];
+        if (!req) return;
+        req.status = 'Follow-Up Sent';
+        req.tone = 'info';
+        showToast(`Follow-up sent for ${req.id}`);
+        renderRequestsTab();
+      });
+    });
+
+    mainEl.querySelectorAll('[data-toggle-rem]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rem = state.reminders.find((r) => r.id === btn.dataset.toggleRem);
+        if (rem) rem.done = !rem.done;
+        saveReminders();
+        renderRequestsTab();
+      });
+    });
+
+    mainEl.querySelectorAll('[data-del-rem]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.reminders = state.reminders.filter((r) => r.id !== btn.dataset.delRem);
+        saveReminders();
+        renderRequestsTab();
+      });
+    });
+
+    mainEl.querySelectorAll('[data-open-recent]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const svc = services.find((s) => s.id === btn.dataset.openRecent);
+        openServiceDetail(svc);
+      });
+    });
   }
 
   function renderProfileTab() {
@@ -828,19 +972,29 @@
   document.getElementById('btn-notifications').addEventListener('click', () => {
     openModal(
       'Notifications',
-      notices
-        .map(
-          (n) => `
-        <div class="panel" style="margin-bottom:10px;">
-          <div class="panel-info">
-            <h3>${n.title}</h3>
-            <p>${n.detail}</p>
-          </div>
-        </div>
       `
-        )
-        .join('')
+        ${notices
+          .map(
+            (n) => `
+          <div class="panel" style="margin-bottom:10px;">
+            <div class="panel-info">
+              <h3>${n.title}</h3>
+              <p>${n.detail}</p>
+            </div>
+          </div>
+        `
+          )
+          .join('')}
+        <button type="button" class="btn-secondary" id="btn-mark-all-read">Mark all as read</button>
+      `
     );
+    document.getElementById('btn-mark-all-read').addEventListener('click', () => {
+      state.unreadNotifications = false;
+      const dot = document.querySelector('#btn-notifications .badge-dot');
+      if (dot) dot.style.display = 'none';
+      closeModal();
+      showToast('All notifications marked as read');
+    });
   });
 
   if ('serviceWorker' in navigator) {

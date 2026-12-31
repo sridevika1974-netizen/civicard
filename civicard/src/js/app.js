@@ -3,13 +3,42 @@
   const { renderIdCard } = window.CIVICARD_COMPONENTS;
   const auth = window.CIVICARD_AUTH;
 
+  const SAVED_KEY = 'civicard_saved';
+  function loadSavedIds() {
+    try {
+      return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+    } catch (_) {
+      return [];
+    }
+  }
+  function saveIds(ids) {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(ids));
+  }
+
   const state = {
     tab: 'card',
     flipped: false,
     category: 'All',
     searchQuery: '',
+    savedIds: loadSavedIds(),
     requests: [...initialRequests]
   };
+
+  function toggleSaved(serviceId) {
+    const idx = state.savedIds.indexOf(serviceId);
+    const svc = services.find((s) => s.id === serviceId);
+    const label = svc ? svc.title : 'Service';
+    if (idx === -1) {
+      state.savedIds.push(serviceId);
+      saveIds(state.savedIds);
+      showToast(`Saved ${label} for later`);
+      return true;
+    }
+    state.savedIds.splice(idx, 1);
+    saveIds(state.savedIds);
+    showToast(`Removed ${label} from saved`);
+    return false;
+  }
 
   const mainEl = document.getElementById('app-main');
   const subtitleEl = document.getElementById('header-subtitle');
@@ -103,9 +132,16 @@
           </div>
         </div>
 
+        <button type="button" class="btn-secondary" id="btn-save-detail">
+          ${state.savedIds.includes(service.id) ? '★ Saved for Later (Remove)' : '☆ Save / Bookmark for Later'}
+        </button>
         <button type="button" class="btn-primary" id="btn-apply-detail">Apply / Start ${service.title}</button>
       `;
       document.getElementById('btn-back-service').addEventListener('click', () => switchTab(state.tab));
+      document.getElementById('btn-save-detail').addEventListener('click', (e) => {
+        const saved = toggleSaved(service.id);
+        e.currentTarget.textContent = saved ? '★ Saved for Later (Remove)' : '☆ Save / Bookmark for Later';
+      });
       document.getElementById('btn-apply-detail').addEventListener('click', () => {
         state.requests.unshift({
           id: `REQ-${1043 + state.requests.length}`,
@@ -599,6 +635,9 @@
 
   function renderProfileTab() {
     subtitleEl.textContent = 'Citizen Profile';
+    const savedServices = state.savedIds
+      .map((id) => services.find((s) => s.id === id))
+      .filter(Boolean);
     mainEl.innerHTML = `
       <div class="panel">
         <div style="display:flex;align-items:center;gap:12px;">
@@ -610,6 +649,36 @@
           </div>
         </div>
         <span class="pill success">${citizen.status}</span>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">Saved Services (View Later)</h2>
+        <span class="pill info">${savedServices.length} Saved</span>
+      </div>
+      <div class="list">
+        ${
+          savedServices.length
+            ? savedServices
+                .map(
+                  (s) => `
+          <div class="panel">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:1.3rem;">${s.icon}</span>
+              <div class="panel-info">
+                <h3>${s.title}</h3>
+                <p>${s.category} · ${s.fee || 'Free'}</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="link-btn" data-open-saved="${s.id}">View</button>
+              <button type="button" class="link-btn" style="color:#dc2626;" data-remove-saved="${s.id}">Remove</button>
+            </div>
+          </div>
+        `
+                )
+                .join('')
+            : `<div class="panel"><div class="panel-info"><h3>No saved services yet</h3><p>Open any service and tap Save / Bookmark for Later.</p></div></div>`
+        }
       </div>
 
       <div class="list">
@@ -647,6 +716,18 @@
       auth.logout();
       openLogin();
       showToast('Signed out & session cleared');
+    });
+    mainEl.querySelectorAll('[data-open-saved]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const svc = services.find((s) => s.id === btn.dataset.openSaved);
+        openServiceDetail(svc);
+      });
+    });
+    mainEl.querySelectorAll('[data-remove-saved]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toggleSaved(btn.dataset.removeSaved);
+        renderProfileTab();
+      });
     });
   }
 

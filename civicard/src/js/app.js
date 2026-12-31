@@ -339,7 +339,10 @@
 
       <div class="section-header">
         <h2 class="section-title">All Services</h2>
-        <span class="pill info" id="services-count">${filtered.length} ${filtered.length === 1 ? 'Result' : 'Results'}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="link-btn" id="btn-open-compare">⚖️ Compare</button>
+          <span class="pill info" id="services-count">${filtered.length} ${filtered.length === 1 ? 'Result' : 'Results'}</span>
+        </div>
       </div>
 
       <div class="services-grid" id="all-services-grid">
@@ -420,6 +423,67 @@
         renderServicesTab();
       });
     });
+
+    const compareBtn = document.getElementById('btn-open-compare');
+    if (compareBtn) {
+      compareBtn.addEventListener('click', () => openCompareView('aadhaar', 'pan'));
+    }
+  }
+
+  function openCompareView(idA = 'aadhaar', idB = 'pan') {
+    subtitleEl.textContent = 'Compare Services';
+    const svcA = services.find((s) => s.id === idA) || services[0];
+    const svcB = services.find((s) => s.id === idB) || services[1];
+    const optionsHtml = (selectedId) =>
+      services
+        .map((s) => `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${s.icon} ${s.title}</option>`)
+        .join('');
+
+    mainEl.innerHTML = `
+      <button type="button" class="link-btn" id="btn-back-compare" style="align-self:flex-start;">← Back to Services</button>
+
+      <div class="panel" style="flex-direction:column;align-items:stretch;gap:12px;">
+        <h2 class="section-title">Select Two Services to Compare</h2>
+        <div class="field" style="margin-bottom:0;">
+          <label for="compare-a">Service 1</label>
+          <select id="compare-a">${optionsHtml(svcA.id)}</select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="compare-b">Service 2</label>
+          <select id="compare-b">${optionsHtml(svcB.id)}</select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+          <div class="service-icon">${svcA.icon}</div>
+          <h3 style="font-size:0.94rem;">${svcA.title}</h3>
+          <span class="pill info">${svcA.category}</span>
+          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Fee:</strong> ${svcA.fee || 'Free'}</div>
+          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Time:</strong> ${svcA.time || 'Standard'}</div>
+          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Docs:</strong> ${svcA.docs || 'Valid ID'}</div>
+          <button type="button" class="btn-secondary" style="padding:8px 10px;font-size:0.76rem;" id="btn-view-a">View Details</button>
+        </div>
+        <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+          <div class="service-icon">${svcB.icon}</div>
+          <h3 style="font-size:0.94rem;">${svcB.title}</h3>
+          <span class="pill info">${svcB.category}</span>
+          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Fee:</strong> ${svcB.fee || 'Free'}</div>
+          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Time:</strong> ${svcB.time || 'Standard'}</div>
+          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Docs:</strong> ${svcB.docs || 'Valid ID'}</div>
+          <button type="button" class="btn-secondary" style="padding:8px 10px;font-size:0.76rem;" id="btn-view-b">View Details</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-back-compare').addEventListener('click', () => renderServicesTab());
+    const selA = document.getElementById('compare-a');
+    const selB = document.getElementById('compare-b');
+    const refresh = () => openCompareView(selA.value, selB.value);
+    selA.addEventListener('change', refresh);
+    selB.addEventListener('change', refresh);
+    document.getElementById('btn-view-a').addEventListener('click', () => openServiceDetail(svcA));
+    document.getElementById('btn-view-b').addEventListener('click', () => openServiceDetail(svcB));
   }
 
   function openNewRequestModal() {

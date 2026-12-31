@@ -291,4 +291,12 @@
   }
 
   switchTab('card');
+
+  const splashEl = document.getElementById('splash-screen');
+  if (splashEl) {
+    setTimeout(() => {
+      splashEl.classList.add('fade-out');
+      setTimeout(() => splashEl.remove(), 500);
+    }, 1700);
+  }
 })();

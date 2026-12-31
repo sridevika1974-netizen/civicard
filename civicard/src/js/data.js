@@ -156,7 +156,47 @@ window.CIVICARD_DATA = {
         ]
       }
     },
-    { id: 'schemes', icon: '🏛️', title: 'Gov. Schemes', category: 'Schemes', desc: 'PM-KISAN, housing, scholarships & subsidies', popular: true, fee: 'Free', time: 'Varies', docs: 'Aadhaar, Bank Passbook & Income Cert' },
+    {
+      id: 'schemes',
+      icon: '🏛️',
+      title: 'Gov. Schemes',
+      category: 'Schemes',
+      desc: 'Education, agriculture, women, jobs & finance',
+      popular: true,
+      fee: 'Free',
+      time: 'Varies',
+      docs: 'Aadhaar, Bank Passbook & Income Cert',
+      details: {
+        purpose: 'Central and State Government welfare schemes provide direct financial support, scholarships, employment opportunities, health cover, and social security across Education, Agriculture, Women Welfare, Employment, and Financial Assistance.',
+        eligibility: [
+          'Education — National Scholarship Portal (NSP): Pre-matric, post-matric & merit-cum-means scholarships for eligible Indian students.',
+          'Agriculture — PM-KISAN Samman Nidhi: ₹6,000/year in three equal instalments to eligible landholding farmer families via DBT.',
+          'Women Welfare — Sukanya Samriddhi Yojana (SSY) & PMMVY: Savings scheme for girl children under 10 and maternity benefits for eligible mothers.',
+          'Employment — MGNREGA & PM Mudra Yojana (PMMY): 100 days of guaranteed rural wage employment and collateral-free micro-business loans up to ₹10 lakh.',
+          'Financial Assistance — PM Jan Dhan Yojana (PMJDY) & Ayushman Bharat (PM-JAY): Zero-balance bank accounts and ₹5 lakh/year health cover for eligible families.'
+        ],
+        documents: [
+          'Aadhaar Card (linked with mobile number and bank account for DBT).',
+          'Bank Passbook / Account details.',
+          'Income Certificate, Caste Certificate, or Land Records (as required by the scheme).',
+          'Bonafide Student Certificate / Marksheet (for Education scholarships).'
+        ],
+        steps: [
+          'Visit myScheme (myscheme.gov.in) to check eligibility across central and state schemes.',
+          'Select the relevant scheme (Education, Agriculture, Women Welfare, Employment, or Financial Assistance).',
+          'Gather Aadhaar, bank details, and supporting eligibility certificates.',
+          'Apply online through the official scheme portal or visit your nearest Common Service Centre (CSC).',
+          'Track application and Direct Benefit Transfer (DBT) status using your registration number.'
+        ],
+        links: [
+          { label: 'myScheme (Find All Schemes)', url: 'https://www.myscheme.gov.in/' },
+          { label: 'National Scholarship Portal (Education)', url: 'https://scholarships.gov.in/' },
+          { label: 'PM-KISAN Portal (Agriculture)', url: 'https://pmkisan.gov.in/' },
+          { label: 'Mudra Yojana (Employment Loans)', url: 'https://www.mudra.org.in/' },
+          { label: 'PM-JAY / Ayushman Bharat (Health & Finance)', url: 'https://pmjay.gov.in/' }
+        ]
+      }
+    },
     { id: 'transit', icon: '🚌', title: 'Transit Pass', category: 'Transit', desc: 'Tap-to-ride metro & city bus pass', popular: false, fee: '₹500/mo', time: 'Instant', docs: 'CiviCard Digital ID' },
     { id: 'library', icon: '📚', title: 'Public Library', category: 'ID & Certs', desc: 'Borrow books & digital archives', popular: false, fee: 'Free', time: 'Instant', docs: 'CiviCard Digital ID' },
     { id: 'health', icon: '🏥', title: 'Health Clinics', category: 'Health', desc: 'Appointments & vaccination record', popular: false, fee: 'Free', time: 'Same Day', docs: 'Aadhaar / Health ID' },

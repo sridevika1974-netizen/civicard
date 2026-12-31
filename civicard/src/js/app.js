@@ -48,6 +48,79 @@
 
   function openServiceDetail(service) {
     if (!service) return;
+    if (service.details) {
+      subtitleEl.textContent = service.title;
+      const d = service.details;
+      mainEl.innerHTML = `
+        <button type="button" class="link-btn" id="btn-back-service" style="align-self:flex-start;">← Back</button>
+
+        <div class="panel" style="background:linear-gradient(135deg,#eff6ff 0%,#ede9fe 100%);border-color:rgba(147,197,253,0.6);">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="service-icon" style="width:48px;height:48px;font-size:1.5rem;background:#fff;">${service.icon}</div>
+            <div class="panel-info">
+              <h3 style="font-size:1.1rem;">${service.title}</h3>
+              <p>${service.fee} · ${service.time}</p>
+            </div>
+          </div>
+          <span class="pill info">${service.category}</span>
+        </div>
+
+        <div class="panel" style="flex-direction:column;align-items:flex-start;gap:6px;">
+          <h3 class="section-title">Purpose</h3>
+          <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.5;">${d.purpose}</p>
+        </div>
+
+        <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+          <h3 class="section-title">Eligibility</h3>
+          <ul style="padding-left:18px;font-size:0.82rem;color:var(--text-secondary);line-height:1.5;display:flex;flex-direction:column;gap:4px;">
+            ${d.eligibility.map((item) => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+          <h3 class="section-title">Required Documents</h3>
+          <ul style="padding-left:18px;font-size:0.82rem;color:var(--text-secondary);line-height:1.5;display:flex;flex-direction:column;gap:4px;">
+            ${d.documents.map((item) => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+          <h3 class="section-title">Application Steps</h3>
+          <ol style="padding-left:18px;font-size:0.82rem;color:var(--text-secondary);line-height:1.5;display:flex;flex-direction:column;gap:6px;">
+            ${d.steps.map((item) => `<li>${item}</li>`).join('')}
+          </ol>
+        </div>
+
+        <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+          <h3 class="section-title">Official Links</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+            ${d.links
+              .map(
+                (l) =>
+                  `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-align:center;text-decoration:none;color:var(--primary-deep);">🔗 ${l.label}</a>`
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-apply-detail">Apply / Start ${service.title}</button>
+      `;
+      document.getElementById('btn-back-service').addEventListener('click', () => switchTab(state.tab));
+      document.getElementById('btn-apply-detail').addEventListener('click', () => {
+        state.requests.unshift({
+          id: `REQ-${1043 + state.requests.length}`,
+          title: `${service.title} Application`,
+          category: service.category,
+          date: 'Just now',
+          status: 'Submitted',
+          tone: 'info'
+        });
+        showToast(`${service.title} request submitted`);
+        switchTab('requests');
+      });
+      return;
+    }
+
     openModal(
       `${service.icon} ${service.title}`,
       `

@@ -13,7 +13,41 @@ window.CIVICARD_DATA = {
   },
   categories: ['All', 'ID & Certs', 'Schemes', 'Transit', 'Health', 'Bills'],
   services: [
-    { id: 'aadhaar', icon: '🪪', title: 'Aadhaar Card', category: 'ID & Certs', desc: 'Download e-Aadhaar, update address & status', popular: true, fee: 'Free / ₹50', time: '3–7 Days', docs: 'Proof of Identity & Address' },
+    {
+      id: 'aadhaar',
+      icon: '🪪',
+      title: 'Aadhaar Card',
+      category: 'ID & Certs',
+      desc: 'Download e-Aadhaar, update address & status',
+      popular: true,
+      fee: 'Free / ₹50',
+      time: '3–7 Days',
+      docs: 'Proof of Identity & Address',
+      details: {
+        purpose: 'Aadhaar is a 12-digit unique biometric identity number issued by UIDAI. It serves as universal proof of identity and address for banking, government subsidies (DBT), SIM cards, e-KYC, and digital public services.',
+        eligibility: [
+          'Any resident of India who has resided in the country for 182 days or more in the past 12 months.',
+          'Newborns and children are eligible for Baal Aadhaar (no biometrics below age 5).',
+          'Non-Resident Indians (NRIs) with a valid Indian passport can apply immediately on arrival.'
+        ],
+        documents: [
+          'Proof of Identity (PoI): Passport, PAN Card, Voter ID, or Driving Licence.',
+          'Proof of Address (PoA): Utility bill, Bank Statement, Ration Card, or Rent Agreement.',
+          'Proof of Date of Birth (PoB): Birth Certificate, SSLC Certificate, or Passport.'
+        ],
+        steps: [
+          'Visit the nearest Aadhaar Seva Kendra or book an online appointment.',
+          'Carry original Proof of Identity, Address, and Date of Birth documents.',
+          'Submit the enrolment form and complete biometric capture (photo, fingerprints, iris).',
+          'Collect the 14-digit Enrolment ID (EID) acknowledgement slip.',
+          'Track status online and download your e-Aadhaar PDF once generated.'
+        ],
+        links: [
+          { label: 'myAadhaar Portal (Download / Update)', url: 'https://myaadhaar.uidai.gov.in/' },
+          { label: 'UIDAI Official Website', url: 'https://uidai.gov.in/' }
+        ]
+      }
+    },
     { id: 'pan', icon: '💳', title: 'PAN Card', category: 'ID & Certs', desc: 'Apply new PAN, reprint & Aadhaar-PAN link', popular: true, fee: '₹107', time: '7–10 Days', docs: 'Aadhaar & Passport Photo' },
     { id: 'voter', icon: '🗳️', title: 'Voter ID', category: 'ID & Certs', desc: 'Register to vote, EPIC download & booth info', popular: true, fee: 'Free', time: '14–21 Days', docs: 'Age Proof & Address Proof' },
     { id: 'passport', icon: '🛂', title: 'Passport', category: 'ID & Certs', desc: 'Fresh application, renewal & appointment status', popular: true, fee: '₹1,500', time: '15–30 Days', docs: 'Aadhaar, PAN & Birth Proof' },

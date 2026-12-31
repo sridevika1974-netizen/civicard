@@ -48,7 +48,43 @@ window.CIVICARD_DATA = {
         ]
       }
     },
-    { id: 'pan', icon: '💳', title: 'PAN Card', category: 'ID & Certs', desc: 'Apply new PAN, reprint & Aadhaar-PAN link', popular: true, fee: '₹107', time: '7–10 Days', docs: 'Aadhaar & Passport Photo' },
+    {
+      id: 'pan',
+      icon: '💳',
+      title: 'PAN Card',
+      category: 'ID & Certs',
+      desc: 'Apply new PAN, reprint & Aadhaar-PAN link',
+      popular: true,
+      fee: '₹107',
+      time: '7–10 Days',
+      docs: 'Aadhaar & Passport Photo',
+      details: {
+        purpose: 'PAN (Permanent Account Number) is a 10-character alphanumeric identifier issued by the Income Tax Department of India. It is mandatory for filing income tax returns, opening bank accounts, high-value financial transactions, and investments.',
+        eligibility: [
+          'Any Indian citizen (individuals, minors through parent/guardian).',
+          'Non-Resident Indians (NRIs), foreign citizens, and Overseas Citizens of India (OCIs) earning taxable income in India.',
+          'Registered companies, partnerships, trusts, and HUFs.'
+        ],
+        documents: [
+          'Proof of Identity: Aadhaar Card, Passport, Voter ID, or Driving Licence.',
+          'Proof of Address: Aadhaar Card, Utility Bill, Bank Statement, or Passport.',
+          'Proof of Date of Birth: Birth Certificate, SSLC Certificate, Aadhaar, or Passport.',
+          'Two recent passport-sized photographs (not required for instant e-PAN via Aadhaar).'
+        ],
+        steps: [
+          'Choose Form 49A (Indian citizens) on Protean (NSDL), UTIITSL, or the Income Tax e-Filing portal.',
+          'Fill in personal details, contact info, and AO code.',
+          'Verify identity via Aadhaar e-KYC OTP or upload scanned documents.',
+          'Pay the application fee online (free for instant e-PAN via Aadhaar e-KYC).',
+          'Note the 15-digit acknowledgement number to track and download your e-PAN.'
+        ],
+        links: [
+          { label: 'Income Tax e-Filing (Instant e-PAN)', url: 'https://www.incometax.gov.in/iec/foportal/' },
+          { label: 'Protean (NSDL) PAN Portal', url: 'https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html' },
+          { label: 'UTIITSL PAN Services', url: 'https://www.pan.utiitsl.com/' }
+        ]
+      }
+    },
     { id: 'voter', icon: '🗳️', title: 'Voter ID', category: 'ID & Certs', desc: 'Register to vote, EPIC download & booth info', popular: true, fee: 'Free', time: '14–21 Days', docs: 'Age Proof & Address Proof' },
     { id: 'passport', icon: '🛂', title: 'Passport', category: 'ID & Certs', desc: 'Fresh application, renewal & appointment status', popular: true, fee: '₹1,500', time: '15–30 Days', docs: 'Aadhaar, PAN & Birth Proof' },
     { id: 'schemes', icon: '🏛️', title: 'Gov. Schemes', category: 'Schemes', desc: 'PM-KISAN, housing, scholarships & subsidies', popular: true, fee: 'Free', time: 'Varies', docs: 'Aadhaar, Bank Passbook & Income Cert' },

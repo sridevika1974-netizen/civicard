@@ -439,6 +439,15 @@
         .map((s) => `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${s.icon} ${s.title}</option>`)
         .join('');
 
+    const eligA = svcA.details ? svcA.details.eligibility[0] : 'Eligible Indian citizens / residents';
+    const eligB = svcB.details ? svcB.details.eligibility[0] : 'Eligible Indian citizens / residents';
+    const docsA = svcA.details ? svcA.details.documents.slice(0, 2).join('; ') : (svcA.docs || 'Valid Citizen ID');
+    const docsB = svcB.details ? svcB.details.documents.slice(0, 2).join('; ') : (svcB.docs || 'Valid Citizen ID');
+    const procA = svcA.details ? `${svcA.details.steps[0]} → ${svcA.details.steps[svcA.details.steps.length - 1]}` : 'Apply online via CiviCard or municipal desk.';
+    const procB = svcB.details ? `${svcB.details.steps[0]} → ${svcB.details.steps[svcB.details.steps.length - 1]}` : 'Apply online via CiviCard or municipal desk.';
+    const diffFee = svcA.fee === svcB.fee ? `Same fee (${svcA.fee})` : `${svcA.title} (${svcA.fee}) vs ${svcB.title} (${svcB.fee})`;
+    const diffTime = svcA.time === svcB.time ? `Same timeline (${svcA.time})` : `${svcA.title} (${svcA.time}) vs ${svcB.title} (${svcB.time})`;
+
     mainEl.innerHTML = `
       <button type="button" class="link-btn" id="btn-back-compare" style="align-self:flex-start;">← Back to Services</button>
 
@@ -454,25 +463,57 @@
         </div>
       </div>
 
+      <div class="compare-table-wrap">
+        <table class="compare-table" aria-label="Service Comparison Table">
+          <thead>
+            <tr>
+              <th>Criteria</th>
+              <th>${svcA.icon} ${svcA.title}</th>
+              <th>${svcB.icon} ${svcB.title}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="compare-label">Category</td>
+              <td>${svcA.category}</td>
+              <td>${svcB.category}</td>
+            </tr>
+            <tr>
+              <td class="compare-label">Fee</td>
+              <td>${svcA.fee || 'Free'}</td>
+              <td>${svcB.fee || 'Free'}</td>
+            </tr>
+            <tr>
+              <td class="compare-label">Processing Time</td>
+              <td>${svcA.time || 'Standard'}</td>
+              <td>${svcB.time || 'Standard'}</td>
+            </tr>
+            <tr>
+              <td class="compare-label">Eligibility</td>
+              <td>${eligA}</td>
+              <td>${eligB}</td>
+            </tr>
+            <tr>
+              <td class="compare-label">Required Documents</td>
+              <td>${docsA}</td>
+              <td>${docsB}</td>
+            </tr>
+            <tr>
+              <td class="compare-label">Application Procedure</td>
+              <td>${procA}</td>
+              <td>${procB}</td>
+            </tr>
+            <tr>
+              <td class="compare-label">Key Differences</td>
+              <td colspan="2"><strong>Fee:</strong> ${diffFee}<br/><strong>Timeline:</strong> ${diffTime}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
-          <div class="service-icon">${svcA.icon}</div>
-          <h3 style="font-size:0.94rem;">${svcA.title}</h3>
-          <span class="pill info">${svcA.category}</span>
-          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Fee:</strong> ${svcA.fee || 'Free'}</div>
-          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Time:</strong> ${svcA.time || 'Standard'}</div>
-          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Docs:</strong> ${svcA.docs || 'Valid ID'}</div>
-          <button type="button" class="btn-secondary" style="padding:8px 10px;font-size:0.76rem;" id="btn-view-a">View Details</button>
-        </div>
-        <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
-          <div class="service-icon">${svcB.icon}</div>
-          <h3 style="font-size:0.94rem;">${svcB.title}</h3>
-          <span class="pill info">${svcB.category}</span>
-          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Fee:</strong> ${svcB.fee || 'Free'}</div>
-          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Time:</strong> ${svcB.time || 'Standard'}</div>
-          <div style="font-size:0.76rem;color:var(--text-secondary);"><strong>Docs:</strong> ${svcB.docs || 'Valid ID'}</div>
-          <button type="button" class="btn-secondary" style="padding:8px 10px;font-size:0.76rem;" id="btn-view-b">View Details</button>
-        </div>
+        <button type="button" class="btn-secondary" style="padding:10px;font-size:0.78rem;" id="btn-view-a">View ${svcA.title}</button>
+        <button type="button" class="btn-secondary" style="padding:10px;font-size:0.78rem;" id="btn-view-b">View ${svcB.title}</button>
       </div>
     `;
 

@@ -853,6 +853,32 @@
         </div>
       </div>
 
+      <div class="section-header">
+        <h2 class="section-title">Support &amp; Information</h2>
+      </div>
+      <div class="list">
+        <button type="button" class="panel" data-info-page="help" style="width:100%;text-align:left;cursor:pointer;">
+          <div class="panel-info"><h3>❓ Help</h3><p>Quick guide to using CiviCard</p></div>
+          <span>→</span>
+        </button>
+        <button type="button" class="panel" data-info-page="faq" style="width:100%;text-align:left;cursor:pointer;">
+          <div class="panel-info"><h3>💬 FAQ</h3><p>Frequently asked questions</p></div>
+          <span>→</span>
+        </button>
+        <button type="button" class="panel" data-info-page="contact" style="width:100%;text-align:left;cursor:pointer;">
+          <div class="panel-info"><h3>📩 Contact Us</h3><p>Send feedback or support request</p></div>
+          <span>→</span>
+        </button>
+        <button type="button" class="panel" data-info-page="about" style="width:100%;text-align:left;cursor:pointer;">
+          <div class="panel-info"><h3>ℹ️ About Us</h3><p>About CiviCard &amp; version info</p></div>
+          <span>→</span>
+        </button>
+        <button type="button" class="panel" data-info-page="privacy" style="width:100%;text-align:left;cursor:pointer;">
+          <div class="panel-info"><h3>🔒 Privacy Policy</h3><p>Data security &amp; local storage</p></div>
+          <span>→</span>
+        </button>
+      </div>
+
       <button class="btn-secondary" id="btn-download-summary">Download Digital Card Summary</button>
       <button class="btn-secondary" id="btn-replay-onboarding">View App Tour (Onboarding)</button>
       <button class="btn-secondary" id="btn-sign-out" style="color:#dc2626;">Sign Out</button>
@@ -950,6 +976,100 @@
         renderProfileTab();
       });
     });
+    mainEl.querySelectorAll('[data-info-page]').forEach((btn) => {
+      btn.addEventListener('click', () => openInfoPage(btn.dataset.infoPage));
+    });
+  }
+
+  function openInfoPage(page) {
+    const pages = {
+      help: {
+        title: 'Help & Guide',
+        html: `
+          <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+            <h3 class="section-title">Getting Started</h3>
+            <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.5;">
+              1. <strong>Card / Home:</strong> Tap your digital ID card to flip and reveal your QR code.<br/>
+              2. <strong>Services:</strong> Search and filter Aadhaar, PAN, Voter ID, Passport, and Government Schemes.<br/>
+              3. <strong>Compare:</strong> Tap <em>⚖️ Compare</em> on the Services tab to compare any two services side by side.<br/>
+              4. <strong>Requests:</strong> Track applications, send follow-ups, set reminders, and view recently opened services.<br/>
+              5. <strong>Profile:</strong> Edit your details, upload a photo, and manage saved services.
+            </p>
+          </div>
+        `
+      },
+      faq: {
+        title: 'Frequently Asked Questions',
+        html: `
+          <div class="panel" style="flex-direction:column;align-items:flex-start;gap:6px;">
+            <h3>Is my password stored securely?</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);">Yes. Passwords are hashed locally with a random salt using SHA-256 via the Web Crypto API.</p>
+          </div>
+          <div class="panel" style="flex-direction:column;align-items:flex-start;gap:6px;">
+            <h3>Does CiviCard work offline?</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);">Yes. A service worker caches the app shell, and your saved services, reminders, and profile are stored locally.</p>
+          </div>
+          <div class="panel" style="flex-direction:column;align-items:flex-start;gap:6px;">
+            <h3>Are the official links verified?</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);">All links point directly to official Indian government portals (UIDAI, Income Tax, ECI, Passport Seva, and myScheme).</p>
+          </div>
+        `
+      },
+      contact: {
+        title: 'Contact Us',
+        html: `
+          <div class="panel" style="flex-direction:column;align-items:flex-start;gap:6px;">
+            <h3>Support Desk</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);">Email: support@civicard.local<br/>Helpline: 1800-11-2026 (Toll-Free)</p>
+          </div>
+          <form id="contact-form" class="panel" style="flex-direction:column;align-items:stretch;gap:10px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="contact-msg">Your Message</label>
+              <textarea id="contact-msg" rows="3" placeholder="How can we help you?" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Send Message</button>
+          </form>
+        `
+      },
+      about: {
+        title: 'About Us',
+        html: `
+          <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+            <h3 class="section-title">CiviCard v1.0</h3>
+            <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.5;">
+              CiviCard is a modern, light-themed mobile web app designed to simplify access to essential citizen identity documents and government welfare schemes in one organized place.
+            </p>
+          </div>
+        `
+      },
+      privacy: {
+        title: 'Privacy Policy',
+        html: `
+          <div class="panel" style="flex-direction:column;align-items:flex-start;gap:8px;">
+            <h3 class="section-title">Your Data Stays on Your Device</h3>
+            <p style="font-size:0.84rem;color:var(--text-secondary);line-height:1.5;">
+              CiviCard stores your profile, saved services, reminders, and authentication session locally in your browser storage. We do not sell, share, or transmit your personal data to third-party servers. You can clear your session anytime via <strong>Sign Out</strong>.
+            </p>
+          </div>
+        `
+      }
+    };
+    const info = pages[page];
+    if (!info) return;
+    subtitleEl.textContent = info.title;
+    mainEl.innerHTML = `
+      <button type="button" class="link-btn" id="btn-back-info" style="align-self:flex-start;">← Back to Profile</button>
+      <div class="list">${info.html}</div>
+    `;
+    document.getElementById('btn-back-info').addEventListener('click', () => renderProfileTab());
+    const contactForm = document.getElementById('contact-form');
+    if (contactForm) {
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showToast('Message sent to CiviCard support!');
+        renderProfileTab();
+      });
+    }
   }
 
   function switchTab(tab) {

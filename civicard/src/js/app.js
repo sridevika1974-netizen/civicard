@@ -1,6 +1,7 @@
 (() => {
   const { citizen, services, notices, initialRequests } = window.CIVICARD_DATA;
   const { renderIdCard } = window.CIVICARD_COMPONENTS;
+  const auth = window.CIVICARD_AUTH;
 
   const state = {
     tab: 'card',
@@ -255,9 +256,9 @@
       openOnboarding(0);
     });
     document.getElementById('btn-sign-out').addEventListener('click', () => {
-      localStorage.removeItem('civicard_auth_email');
+      auth.logout();
       openLogin();
-      showToast('Signed out successfully');
+      showToast('Signed out & session cleared');
     });
   }
 
@@ -424,38 +425,60 @@
         `
           <form id="forgot-form" novalidate>
             <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;">
-              Enter your registered email address and we will send you a password reset link.
+              Enter your registered email and choose a new password.
             </p>
             <div class="field">
               <label for="reset-email">Email Address</label>
               <input id="reset-email" type="email" value="${loginEmail.value.trim()}" placeholder="name@example.com" required />
               <span class="field-error hidden" id="reset-email-error"></span>
             </div>
-            <button type="submit" class="btn-primary">Send Reset Link</button>
+            <div class="field">
+              <label for="reset-new-password">New Password</label>
+              <input id="reset-new-password" type="password" placeholder="At least 6 characters" required />
+              <span class="field-error hidden" id="reset-password-error"></span>
+            </div>
+            <button type="submit" class="btn-primary">Update Password</button>
           </form>
         `
       );
-      document.getElementById('forgot-form').addEventListener('submit', (e) => {
+      document.getElementById('forgot-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const resetInput = document.getElementById('reset-email');
         const resetErr = document.getElementById('reset-email-error');
+        const pwdInput = document.getElementById('reset-new-password');
+        const pwdErr = document.getElementById('reset-password-error');
         const val = resetInput.value.trim();
+        const newPwd = pwdInput.value;
+
         if (!emailRegex.test(val)) {
           setFieldError(resetInput, resetErr, 'Please enter a valid email address.');
           return;
         }
         setFieldError(resetInput, resetErr, '');
-        closeModal();
-        showToast(`Reset link sent to ${val}`);
+
+        if (newPwd.length < 6) {
+          setFieldError(pwdInput, pwdErr, 'Password must be at least 6 characters.');
+          return;
+        }
+        setFieldError(pwdInput, pwdErr, '');
+
+        try {
+          await auth.resetPassword(val, newPwd);
+          closeModal();
+          showToast('Password updated securely. Please sign in.');
+        } catch (err) {
+          setFieldError(resetInput, resetErr, err.message);
+        }
       });
     });
   }
 
   if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = loginEmail.value.trim();
       const password = loginPassword.value;
+      const remember = document.getElementById('login-remember').checked;
       let valid = true;
 
       if (!emailRegex.test(email)) {
@@ -474,11 +497,15 @@
 
       if (!valid) return;
 
-      if (document.getElementById('login-remember').checked) {
-        localStorage.setItem('civicard_auth_email', email);
+      try {
+        const session = await auth.login({ email, password, remember });
+        applyRegisteredUser(session);
+        closeLogin();
+        switchTab('card');
+        showToast(`Signed in as ${session.name}`);
+      } catch (err) {
+        setFieldError(loginPassword, loginPasswordErr, err.message);
       }
-      closeLogin();
-      showToast(`Signed in as ${email}`);
     });
   }
 
@@ -536,7 +563,7 @@
   }
 
   if (registerForm) {
-    registerForm.addEventListener('submit', (e) => {
+    registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = regName.value.trim();
       const email = regEmail.value.trim();
@@ -582,13 +609,15 @@
 
       if (!valid) return;
 
-      const user = { name, email, phone: `+91 ${mobile}` };
-      localStorage.setItem('civicard_user', JSON.stringify(user));
-      localStorage.setItem('civicard_auth_email', email);
-      applyRegisteredUser(user);
-      registerEl.classList.add('hidden');
-      switchTab('card');
-      showToast(`Welcome to CiviCard, ${name}!`);
+      try {
+        const session = await auth.register({ name, email, phone: `+91 ${mobile}`, password });
+        applyRegisteredUser(session);
+        registerEl.classList.add('hidden');
+        switchTab('card');
+        showToast(`Account created! Welcome, ${session.name}`);
+      } catch (err) {
+        setFieldError(regEmail, document.getElementById('reg-email-error'), err.message);
+      }
     });
   }
 
@@ -613,7 +642,7 @@
         splashEl.remove();
         if (!localStorage.getItem('civicard_onboarded')) {
           openOnboarding(0);
-        } else if (!localStorage.getItem('civicard_auth_email')) {
+        } else if (!auth.getSession()) {
           openLogin();
         }
       }, 450);

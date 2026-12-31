@@ -1,10 +1,11 @@
-const CACHE_NAME = 'civicard-v6';
+const CACHE_NAME = 'civicard-v7';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './src/css/styles.css',
   './src/js/data.js',
+  './src/js/auth.js',
   './src/js/components.js',
   './src/js/app.js',
   './src/assets/icon.svg'

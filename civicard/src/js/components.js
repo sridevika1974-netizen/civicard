@@ -41,7 +41,7 @@ window.CIVICARD_COMPONENTS = {
           <div class="card-face card-back">
             <div class="qr-box">${this.renderQR(108)}</div>
             <div class="citizen-meta">Scan at transit gates, libraries & civic desks</div>
-            <div style="font-size:0.75rem;font-weight:700;color:#e2e8f0;">${citizen.idNumber}</div>
+            <div style="font-size:0.75rem;font-weight:700;color:#1e293b;">${citizen.idNumber}</div>
           </div>
         </div>
       </div>

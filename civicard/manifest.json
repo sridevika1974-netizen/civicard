@@ -4,8 +4,8 @@
   "description": "Your unified digital civic identity card and local citizen services mobile app.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#1d4ed8",
+  "background_color": "#f4f6fb",
+  "theme_color": "#3b82f6",
   "orientation": "portrait",
   "icons": [
     {

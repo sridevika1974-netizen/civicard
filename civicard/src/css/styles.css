@@ -1,18 +1,18 @@
 :root {
-  /* Palette: White, Pastel Blue, Lavender & Soft Grey */
-  --bg: #f4f6fb;
+  /* Refreshed Light Palette: Crisp White, Soft Sky Blue, Pastel Indigo & Pearl Grey */
+  --bg: #f6f8fc;
   --surface: #ffffff;
-  --surface-soft: #f1f5f9;
-  --pastel-blue: #dbeafe;
+  --surface-soft: #eef2f8;
+  --pastel-blue: #cfe6ff;
   --pastel-blue-strong: #60a5fa;
-  --primary: #3b82f6;
-  --primary-deep: #2563eb;
-  --lavender: #ede9fe;
-  --lavender-strong: #a78bfa;
-  --lavender-deep: #7c3aed;
-  --border: #e2e8f0;
-  --text: #1e293b;
-  --text-secondary: #475569;
+  --primary: #2563eb;
+  --primary-deep: #1d4ed8;
+  --lavender: #e4dcff;
+  --lavender-strong: #9f85f7;
+  --lavender-deep: #6d28d9;
+  --border: #dfe6f0;
+  --text: #162033;
+  --text-secondary: #43536b;
   --text-muted: #64748b;
   --success-bg: #dcfce7;
   --success-text: #15803d;

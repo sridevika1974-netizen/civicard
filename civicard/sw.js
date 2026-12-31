@@ -1,4 +1,4 @@
-const CACHE_NAME = 'civicard-v8';
+const CACHE_NAME = 'civicard-v9';
 const ASSETS = [
   './',
   './index.html',

@@ -11,14 +11,18 @@ window.CIVICARD_DATA = {
     email: 'aarav.sharma@civic.local',
     phone: '+91 98765 43210'
   },
-  categories: ['All', 'ID & Certs', 'Transit', 'Health', 'Bills'],
+  categories: ['All', 'ID & Certs', 'Schemes', 'Transit', 'Health', 'Bills'],
   services: [
-    { id: 'transit', icon: '🚌', title: 'Transit Pass', category: 'Transit', desc: 'Tap-to-ride metro & city bus pass', popular: true },
-    { id: 'library', icon: '📚', title: 'Public Library', category: 'ID & Certs', desc: 'Borrow books & digital archives', popular: true },
-    { id: 'health', icon: '🏥', title: 'Health Clinics', category: 'Health', desc: 'Appointments & vaccination record', popular: true },
-    { id: 'tax', icon: '🧾', title: 'Civic Bills', category: 'Bills', desc: 'Water, waste & property receipts', popular: true },
-    { id: 'certs', icon: '📄', title: 'Certificates', category: 'ID & Certs', desc: 'Birth, address & income records', popular: false },
-    { id: 'emergency', icon: '🚨', title: 'Emergency Help', category: 'Health', desc: '24/7 municipal helpline & alerts', popular: false }
+    { id: 'aadhaar', icon: '🪪', title: 'Aadhaar Card', category: 'ID & Certs', desc: 'Download e-Aadhaar, update address & status', popular: true, fee: 'Free / ₹50', time: '3–7 Days', docs: 'Proof of Identity & Address' },
+    { id: 'pan', icon: '💳', title: 'PAN Card', category: 'ID & Certs', desc: 'Apply new PAN, reprint & Aadhaar-PAN link', popular: true, fee: '₹107', time: '7–10 Days', docs: 'Aadhaar & Passport Photo' },
+    { id: 'voter', icon: '🗳️', title: 'Voter ID', category: 'ID & Certs', desc: 'Register to vote, EPIC download & booth info', popular: true, fee: 'Free', time: '14–21 Days', docs: 'Age Proof & Address Proof' },
+    { id: 'passport', icon: '🛂', title: 'Passport', category: 'ID & Certs', desc: 'Fresh application, renewal & appointment status', popular: true, fee: '₹1,500', time: '15–30 Days', docs: 'Aadhaar, PAN & Birth Proof' },
+    { id: 'schemes', icon: '🏛️', title: 'Gov. Schemes', category: 'Schemes', desc: 'PM-KISAN, housing, scholarships & subsidies', popular: true, fee: 'Free', time: 'Varies', docs: 'Aadhaar, Bank Passbook & Income Cert' },
+    { id: 'transit', icon: '🚌', title: 'Transit Pass', category: 'Transit', desc: 'Tap-to-ride metro & city bus pass', popular: false, fee: '₹500/mo', time: 'Instant', docs: 'CiviCard Digital ID' },
+    { id: 'library', icon: '📚', title: 'Public Library', category: 'ID & Certs', desc: 'Borrow books & digital archives', popular: false, fee: 'Free', time: 'Instant', docs: 'CiviCard Digital ID' },
+    { id: 'health', icon: '🏥', title: 'Health Clinics', category: 'Health', desc: 'Appointments & vaccination record', popular: false, fee: 'Free', time: 'Same Day', docs: 'Aadhaar / Health ID' },
+    { id: 'tax', icon: '🧾', title: 'Civic Bills', category: 'Bills', desc: 'Water, waste & property receipts', popular: false, fee: 'As Billed', time: 'Instant', docs: 'Property / Consumer Number' },
+    { id: 'emergency', icon: '🚨', title: 'Emergency Help', category: 'Health', desc: '24/7 municipal helpline & alerts', popular: false, fee: 'Free', time: '24/7', docs: 'None required' }
   ],
   notices: [
     {

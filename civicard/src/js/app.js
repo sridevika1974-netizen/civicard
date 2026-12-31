@@ -46,6 +46,42 @@
     };
   }
 
+  function openServiceDetail(service) {
+    if (!service) return;
+    openModal(
+      `${service.icon} ${service.title}`,
+      `
+        <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px;">${service.desc}</p>
+        <div class="list" style="margin-bottom:16px;">
+          <div class="panel">
+            <div class="panel-info"><h3>Category</h3><p>${service.category}</p></div>
+            <span class="pill info">${service.fee || 'Free'}</span>
+          </div>
+          <div class="panel">
+            <div class="panel-info"><h3>Processing Time</h3><p>${service.time || 'Standard'}</p></div>
+          </div>
+          <div class="panel">
+            <div class="panel-info"><h3>Required Documents</h3><p>${service.docs || 'Valid Citizen ID'}</p></div>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" id="btn-apply-service">Apply / Start ${service.title}</button>
+      `
+    );
+    document.getElementById('btn-apply-service').addEventListener('click', () => {
+      state.requests.unshift({
+        id: `REQ-${1043 + state.requests.length}`,
+        title: `${service.title} Application`,
+        category: service.category,
+        date: 'Just now',
+        status: 'Submitted',
+        tone: 'info'
+      });
+      closeModal();
+      showToast(`${service.title} request submitted`);
+      switchTab('requests');
+    });
+  }
+
   function renderPopularServicesHtml() {
     const q = state.searchQuery.trim().toLowerCase();
     const filtered = services.filter((s) => {
@@ -57,10 +93,10 @@
       return `<div class="panel" style="grid-column:1 / -1;"><div class="panel-info"><h3>No matching services</h3><p>Try another keyword or category.</p></div></div>`;
     }
     return filtered
-      .slice(0, 4)
+      .slice(0, 6)
       .map(
         (s) => `
-        <button class="service-card" data-service="${s.title}">
+        <button class="service-card" data-service-id="${s.id}">
           <div class="service-icon">${s.icon}</div>
           <h3>${s.title}</h3>
           <p>${s.desc}</p>
@@ -148,7 +184,8 @@
     const bindServiceCards = () => {
       mainEl.querySelectorAll('#popular-services-grid .service-card').forEach((btn) => {
         btn.addEventListener('click', () => {
-          showToast(`${btn.dataset.service} ready for ${citizen.name}`);
+          const svc = services.find((s) => s.id === btn.dataset.serviceId);
+          openServiceDetail(svc);
         });
       });
     };
@@ -205,7 +242,7 @@
         ${services
           .map(
             (s) => `
-          <button class="service-card" data-service="${s.title}">
+          <button class="service-card" data-service-id="${s.id}">
             <div class="service-icon">${s.icon}</div>
             <h3>${s.title}</h3>
             <p>${s.desc}</p>
@@ -217,7 +254,8 @@
     `;
     mainEl.querySelectorAll('.service-card').forEach((btn) => {
       btn.addEventListener('click', () => {
-        showToast(`${btn.dataset.service} ready for ${citizen.name}`);
+        const svc = services.find((s) => s.id === btn.dataset.serviceId);
+        openServiceDetail(svc);
       });
     });
   }

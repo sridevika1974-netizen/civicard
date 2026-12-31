@@ -85,7 +85,41 @@ window.CIVICARD_DATA = {
         ]
       }
     },
-    { id: 'voter', icon: '🗳️', title: 'Voter ID', category: 'ID & Certs', desc: 'Register to vote, EPIC download & booth info', popular: true, fee: 'Free', time: '14–21 Days', docs: 'Age Proof & Address Proof' },
+    {
+      id: 'voter',
+      icon: '🗳️',
+      title: 'Voter ID',
+      category: 'ID & Certs',
+      desc: 'Register to vote, EPIC download & booth info',
+      popular: true,
+      fee: 'Free',
+      time: '14–21 Days',
+      docs: 'Age Proof & Address Proof',
+      details: {
+        purpose: 'The Voter ID (EPIC — Electors Photo Identity Card) issued by the Election Commission of India verifies your right to vote in local, state, and national elections and serves as a widely accepted proof of identity and address.',
+        eligibility: [
+          'Must be a citizen of India.',
+          'Must be at least 18 years of age on the qualifying date.',
+          'Must be an ordinary resident of the constituency where registering and not disqualified by law.'
+        ],
+        documents: [
+          'Proof of Age: Birth Certificate, SSLC/10th Certificate, Aadhaar Card, PAN Card, or Passport.',
+          'Proof of Address: Utility bill, Aadhaar Card, Passport, Bank Passbook, or Rent Agreement.',
+          'One recent passport-sized colour photograph.'
+        ],
+        steps: [
+          'Visit the Voters’ Services Portal (voters.eci.gov.in) or open the Voter Helpline App.',
+          'Sign up / log in using your mobile number and select Form 6 for new voter registration.',
+          'Enter personal details, constituency, family elector details (if applicable), and upload documents.',
+          'Submit the application and save the Reference ID to track verification by the BLO.',
+          'Once approved, download your digital e-EPIC card directly from the portal.'
+        ],
+        links: [
+          { label: 'Voters’ Services Portal (Form 6 / e-EPIC)', url: 'https://voters.eci.gov.in/' },
+          { label: 'Election Commission of India', url: 'https://www.eci.gov.in/' }
+        ]
+      }
+    },
     { id: 'passport', icon: '🛂', title: 'Passport', category: 'ID & Certs', desc: 'Fresh application, renewal & appointment status', popular: true, fee: '₹1,500', time: '15–30 Days', docs: 'Aadhaar, PAN & Birth Proof' },
     { id: 'schemes', icon: '🏛️', title: 'Gov. Schemes', category: 'Schemes', desc: 'PM-KISAN, housing, scholarships & subsidies', popular: true, fee: 'Free', time: 'Varies', docs: 'Aadhaar, Bank Passbook & Income Cert' },
     { id: 'transit', icon: '🚌', title: 'Transit Pass', category: 'Transit', desc: 'Tap-to-ride metro & city bus pass', popular: false, fee: '₹500/mo', time: 'Instant', docs: 'CiviCard Digital ID' },
